@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 
 class Category(models.Model):
@@ -24,9 +25,24 @@ class Product(models.Model):
     updated_at = models.DateTimeField(auto_now=True,
                                       verbose_name='Дата последнего изменения')  # дата последнего изменения
 
+    is_published = models.BooleanField(default=False, verbose_name="Опубликовано")  # статус публикации
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        verbose_name="Владелец",
+        blank=True,
+        null=True,
+    )
+
     def __str__(self):
         return f'{self.name} {self.category}'
 
     class Meta:
         verbose_name = 'Продукт'
         verbose_name_plural = 'Продукты'
+
+        permissions = [
+            ("can_unpublish_product", "Может отменить публикацию продукта"),
+            ("can_manage_product", "Может управлять публикацией продукты")
+        ]
