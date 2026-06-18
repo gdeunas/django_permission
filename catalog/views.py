@@ -1,4 +1,5 @@
 # catalog.views
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 
@@ -9,8 +10,7 @@ from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django.views import View
-from django.contrib.auth.mixins import PermissionRequiredMixin
-
+from django.contrib.auth.mixins import PermissionRequiredMixin, LoginRequiredMixin, UserPassesTestMixin
 
 
 def home(request):
@@ -49,25 +49,39 @@ class ProductListView(ListView):
     paginate_by = 2
 
 
-class ProductCreateView(CreateView):
+class ProductCreateView(LoginRequiredMixin, CreateView):
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
     success_url = reverse_lazy('catalog:products_list')
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
-class ProductUpdateView(UpdateView):
+
+class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
     success_url = reverse_lazy('catalog:products_list')
 
+    def test_func(self):
+        product = self.get_object()
+        return self.request.user == product.owner
 
-class ProductDeleteView(PermissionRequiredMixin, DeleteView):
+
+class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Product
     template_name = 'catalog/product_confirm_delete.html'
     success_url = reverse_lazy('catalog:products_list')
-    permission_required = 'catalog.delete_product'
+
+    def test_func(self):
+        product = self.get_object()
+        user = self.request.user
+
+        is_moderator = user.groups.filter(name='Moderator').exists() or user.has_perm('catalog.delete_product')
+        return user == product.owner or is_moderator
 
 
 class ProductTogglePublishView(PermissionRequiredMixin, UpdateView):
