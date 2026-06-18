@@ -1,7 +1,8 @@
 from django.urls import path
 from catalog.apps import CatalogConfig
 from . import views
-from .views import ProductDetailView, ProductListView, ProductCreateView, ContactView, ProductUpdateView, ProductDeleteView
+from .views import ProductDetailView, ProductListView, ProductCreateView, ContactView, ProductUpdateView, \
+    ProductDeleteView, ProductTogglePublishView
 
 app_name = CatalogConfig.name
 
@@ -16,5 +17,7 @@ urlpatterns = [
     path('add_product/', ProductCreateView.as_view(), name='add_product'),
 
     path('contacts/', ContactView.as_view(), name='contacts'),
+    path('product/<int:pk>/toggle-publish/', ProductTogglePublishView.as_view, name='product_toggle_publish'),
+
 
 ]

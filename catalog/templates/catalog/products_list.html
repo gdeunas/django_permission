@@ -1,3 +1,4 @@
+<!-- products_list.html -->
 {% extends 'catalog/base.html' %}
 {% block title %}Список продуктов{% endblock %}
 
@@ -20,7 +21,17 @@
                 <p>{{ product.description|truncatechars:100 }}</p>
                 <li class="list-group-item">
                     <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-secondary">Редактировать</a>
+
+                    {% if product.is_published and perms.catalog.can_unpublish_product %}
+                    <form action="{% url 'catalog:product_toggle_publish' product.pk %}" method="post" style="display: inline-block; margin: 0 5px;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning">Снять с публикации</button>
+                    </form>
+                    {% endif %}
+
+                    {% if perms.catalog.delete_product %}
                     <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">Удалить</a>
+                    {% endif %}
                 </li>
             </div>
         </div>

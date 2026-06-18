@@ -1,5 +1,6 @@
+# catalog.views
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 from .forms import ProductForm
 from .models import Product
@@ -8,6 +9,8 @@ from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django.views import View
+from django.contrib.auth.mixins import PermissionRequiredMixin
+
 
 
 def home(request):
@@ -60,7 +63,22 @@ class ProductUpdateView(UpdateView):
     success_url = reverse_lazy('catalog:products_list')
 
 
-class ProductDeleteView(DeleteView):
+class ProductDeleteView(PermissionRequiredMixin, DeleteView):
     model = Product
     template_name = 'catalog/product_confirm_delete.html'
     success_url = reverse_lazy('catalog:products_list')
+    permission_required = 'catalog.delete_product'
+
+
+class ProductTogglePublishView(PermissionRequiredMixin, UpdateView):
+    model = Product
+    fields = ['is_published']
+    permission_required = 'catalog.can_unpublish_product'
+
+    def post(self, request, *args, **kwargs):
+        product = self.get_object()
+
+        if product.is_published:
+            product.is_published = False
+            product.save()
+        return redirect('catalog:product_detail', pk=product.pk)
