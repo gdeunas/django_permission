@@ -44,4 +44,5 @@ class Product(models.Model):
 
         permissions = [
             ("can_unpublish_product", "Может отменить публикацию продукта"),
+            ("can_manage_product", "Может управлять публикацией продукты")
         ]

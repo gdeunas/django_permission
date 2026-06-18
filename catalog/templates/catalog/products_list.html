@@ -20,7 +20,7 @@
                 </a>
                 <p>{{ product.description|truncatechars:100 }}</p>
                 <li class="list-group-item">
-                    {% if user == product.owner %}
+                    {% if user == product.owner or perms.catalog.can_manage_product %}
                     <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-secondary">Редактировать</a>
                     {% endif %}
 
@@ -31,7 +31,7 @@
                     </form>
                     {% endif %}
 
-                    {% if user == product.owner or perms.catalog.delete_product %}
+                    {% if user == product.owner or perms.catalog.delete_product or perms.catalog.can_manage_product %}
                     <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">Удалить</a>
                     {% endif %}
                 </li>

@@ -24,11 +24,11 @@
     </form>
     {% endif %}
 
-    {% if user == product.owner %}
+    {% if user == product.owner or perms.catalog.can_manage_product %}
     <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-secondary" style="background-color: #6c757d; color: white; text-decoration: none; padding: 6px 12px; border-radius: 4px; display: inline-block; margin-right: 10px;">Редактировать</a>
     {% endif %}
 
-    {% if user == product.owner or perms.catalog.delete_product %}
+    {% if user == product.owner or perms.catalog.delete_product or perms.catalog.can_manage_product %}
     <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger" style="background-color: #dc3545; color: white; text-decoration: none; padding: 6px 12px; border-radius: 4px; display: inline-block;">Удалить продукт</a>
     {% endif %}
 </div>

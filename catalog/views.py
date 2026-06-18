@@ -68,7 +68,10 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def test_func(self):
         product = self.get_object()
-        return self.request.user == product.owner
+        user = self.request.user
+
+        is_content_manager = user.has_perm('catalog.can_manage_product')
+        return user == product.owner or is_content_manager
 
 
 class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -81,7 +84,8 @@ class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         user = self.request.user
 
         is_moderator = user.groups.filter(name='Moderator').exists() or user.has_perm('catalog.delete_product')
-        return user == product.owner or is_moderator
+        is_content_manager = user.has_perm('catalog.can_manage_product')
+        return user == product.owner or is_moderator or is_content_manager
 
 
 class ProductTogglePublishView(PermissionRequiredMixin, UpdateView):
